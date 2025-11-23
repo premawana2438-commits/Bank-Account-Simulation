@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banking Operations</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 2.5rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .bank-name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #667eea;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .welcome-text {
+      color: #666;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .accounts-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .account-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      padding: 1.5rem;
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .account-type {
+      font-size: 0.875rem;
+      opacity: 0.9;
+      margin: 0 0 0.5rem 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .account-balance {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .operations-section {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #333;
+      margin: 0 0 1rem 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: none;
+      border: none;
+      color: #666;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .tab:hover {
+      color: #667eea;
+    }
+
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .transactions-section {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 1.5rem;
+    }
+
+    .transaction-item {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .transaction-info {
+      flex: 1;
+    }
+
+    .transaction-type {
+      font-weight: 600;
+      color: #333;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .transaction-description {
+      font-size: 0.875rem;
+      color: #666;
+      margin: 0;
+    }
+
+    .transaction-amount {
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .transaction-amount.positive {
+      color: #10b981;
+    }
+
+    .transaction-amount.negative {
+      color: #ef4444;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #999;
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      display: none;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success {
+      border-left: 4px solid #10b981;
+    }
+
+    .toast.error {
+      border-left: 4px solid #ef4444;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+      }
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .limit-warning {
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .limit-warning.show {
+      display: block;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1 class="bank-name" id="bankName">Banking Simulator</h1>
+    <p class="welcome-text" id="welcomeMessage">Manage your accounts with ease</p>
+   </div>
+   <div class="accounts-section">
+    <div class="account-card">
+     <p class="account-type">Checking Account</p>
+     <p class="account-balance" id="checkingBalance">$0.00</p>
+    </div>
+    <div class="account-card">
+     <p class="account-type">Savings Account</p>
+     <p class="account-balance" id="savingsBalance">$0.00</p>
+    </div>
+   </div>
+   <div class="operations-section">
+    <h2 class="section-title">Operations</h2>
+    <div class="limit-warning" id="limitWarning"><strong>⚠️ Transaction Limit Reached</strong><br>
+      Maximum of 999 transactions reached. Please view your transaction history.
+    </div>
+    <div class="tabs"><button class="tab active" data-tab="deposit">Deposit</button> <button class="tab" data-tab="withdraw">Withdraw</button> <button class="tab" data-tab="transfer">Transfer</button>
+    </div>
+    <div class="tab-content active" id="deposit">
+     <form id="depositForm">
+      <div class="form-group"><label class="form-label" for="depositAccount">Account</label> <select class="form-select" id="depositAccount" required> <option value="checking">Checking</option> <option value="savings">Savings</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label" for="depositAmount">Amount</label> <input type="number" class="form-input" id="depositAmount" min="0.01" step="0.01" required>
+      </div>
+      <div class="form-group"><label class="form-label" for="depositDescription">Description</label> <input type="text" class="form-input" id="depositDescription" placeholder="Optional" maxlength="100">
+      </div><button type="submit" class="btn btn-primary">Deposit</button>
+     </form>
+    </div>
+    <div class="tab-content" id="withdraw">
+     <form id="withdrawForm">
+      <div class="form-group"><label class="form-label" for="withdrawAccount">Account</label> <select class="form-select" id="withdrawAccount" required> <option value="checking">Checking</option> <option value="savings">Savings</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label" for="withdrawAmount">Amount</label> <input type="number" class="form-input" id="withdrawAmount" min="0.01" step="0.01" required>
+      </div>
+      <div class="form-group"><label class="form-label" for="withdrawDescription">Description</label> <input type="text" class="form-input" id="withdrawDescription" placeholder="Optional" maxlength="100">
+      </div><button type="submit" class="btn btn-primary">Withdraw</button>
+     </form>
+    </div>
+    <div class="tab-content" id="transfer">
+     <form id="transferForm">
+      <div class="form-group"><label class="form-label" for="transferFrom">From Account</label> <select class="form-select" id="transferFrom" required> <option value="checking">Checking</option> <option value="savings">Savings</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label" for="transferTo">To Account</label> <select class="form-select" id="transferTo" required> <option value="savings">Savings</option> <option value="checking">Checking</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label" for="transferAmount">Amount</label> <input type="number" class="form-input" id="transferAmount" min="0.01" step="0.01" required>
+      </div>
+      <div class="form-group"><label class="form-label" for="transferDescription">Description</label> <input type="text" class="form-input" id="transferDescription" placeholder="Optional" maxlength="100">
+      </div><button type="submit" class="btn btn-primary">Transfer</button>
+     </form>
+    </div>
+   </div>
+   <div class="transactions-section">
+    <h2 class="section-title">Recent Transactions</h2>
+    <div id="transactionsList">
+     <div class="empty-state">
+      No transactions yet. Start by making a deposit!
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const defaultConfig = {
+      bank_name: "Banking Simulator",
+      welcome_message: "Manage your accounts with ease",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      accent_color: "#764ba2",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let currentData = [];
+    let currentRecordCount = 0;
+    let checkingBalance = 0;
+    let savingsBalance = 0;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        currentData = data;
+        currentRecordCount = data.length;
+        
+        checkingBalance = 0;
+        savingsBalance = 0;
+        
+        data.forEach(record => {
+          if (record.type === 'deposit') {
+            if (record.to_account === 'checking') {
+              checkingBalance += record.amount;
+            } else if (record.to_account === 'savings') {
+              savingsBalance += record.amount;
+            }
+          } else if (record.type === 'withdraw') {
+            if (record.from_account === 'checking') {
+              checkingBalance -= record.amount;
+            } else if (record.from_account === 'savings') {
+              savingsBalance -= record.amount;
+            }
+          } else if (record.type === 'transfer') {
+            if (record.from_account === 'checking') {
+              checkingBalance -= record.amount;
+            } else if (record.from_account === 'savings') {
+              savingsBalance -= record.amount;
+            }
+            if (record.to_account === 'checking') {
+              checkingBalance += record.amount;
+            } else if (record.to_account === 'savings') {
+              savingsBalance += record.amount;
+            }
+          }
+        });
+
+        updateBalanceDisplay();
+        renderTransactions();
+      }
+    };
+
+    function updateBalanceDisplay() {
+      document.getElementById('checkingBalance').textContent = `$${checkingBalance.toFixed(2)}`;
+      document.getElementById('savingsBalance').textContent = `$${savingsBalance.toFixed(2)}`;
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('transactionsList');
+      
+      if (currentData.length === 0) {
+        container.innerHTML = '<div class="empty-state">No transactions yet. Start by making a deposit!</div>';
+        return;
+      }
+
+      const sortedTransactions = [...currentData].sort((a, b) => 
+        new Date(b.timestamp) - new Date(a.timestamp)
+      ).slice(0, 10);
+
+      container.innerHTML = sortedTransactions.map(transaction => {
+        const date = new Date(transaction.timestamp);
+        const isPositive = transaction.type === 'deposit' || 
+                          (transaction.type === 'transfer' && transaction.to_account);
+        
+        let displayText = '';
+        if (transaction.type === 'deposit') {
+          displayText = `Deposit to ${transaction.to_account}`;
+        } else if (transaction.type === 'withdraw') {
+          displayText = `Withdrawal from ${transaction.from_account}`;
+        } else if (transaction.type === 'transfer') {
+          displayText = `Transfer from ${transaction.from_account} to ${transaction.to_account}`;
+        }
+
+        return `
+          <div class="transaction-item">
+            <div class="transaction-info">
+              <p class="transaction-type">${displayText}</p>
+              <p class="transaction-description">${transaction.description || date.toLocaleString()}</p>
+            </div>
+            <div class="transaction-amount ${isPositive ? 'positive' : 'negative'}">
+              ${isPositive ? '+' : '-'}$${transaction.amount.toFixed(2)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    async function handleDeposit(e) {
+      e.preventDefault();
+      
+      if (currentRecordCount >= 999) {
+        document.getElementById('limitWarning').classList.add('show');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const account = document.getElementById('depositAccount').value;
+      const amount = parseFloat(document.getElementById('depositAmount').value);
+      const description = document.getElementById('depositDescription').value;
+
+      const result = await window.dataSdk.create({
+        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        type: 'deposit',
+        amount: amount,
+        from_account: '',
+        to_account: account,
+        description: description,
+        timestamp: new Date().toISOString(),
+        balance_checking: 0,
+        balance_savings: 0
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Deposit';
+
+      if (result.isOk) {
+        showToast(`Successfully deposited $${amount.toFixed(2)} to ${account}`, 'success');
+        e.target.reset();
+      } else {
+        showToast('Failed to process deposit. Please try again.', 'error');
+      }
+    }
+
+    async function handleWithdraw(e) {
+      e.preventDefault();
+      
+      if (currentRecordCount >= 999) {
+        document.getElementById('limitWarning').classList.add('show');
+        return;
+      }
+
+      const account = document.getElementById('withdrawAccount').value;
+      const amount = parseFloat(document.getElementById('withdrawAmount').value);
+      
+      const currentBalance = account === 'checking' ? checkingBalance : savingsBalance;
+      if (amount > currentBalance) {
+        showToast('Insufficient funds', 'error');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const description = document.getElementById('withdrawDescription').value;
+
+      const result = await window.dataSdk.create({
+        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        type: 'withdraw',
+        amount: amount,
+        from_account: account,
+        to_account: '',
+        description: description,
+        timestamp: new Date().toISOString(),
+        balance_checking: 0,
+        balance_savings: 0
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Withdraw';
+
+      if (result.isOk) {
+        showToast(`Successfully withdrew $${amount.toFixed(2)} from ${account}`, 'success');
+        e.target.reset();
+      } else {
+        showToast('Failed to process withdrawal. Please try again.', 'error');
+      }
+    }
+
+    async function handleTransfer(e) {
+      e.preventDefault();
+      
+      if (currentRecordCount >= 999) {
+        document.getElementById('limitWarning').classList.add('show');
+        return;
+      }
+
+      const fromAccount = document.getElementById('transferFrom').value;
+      const toAccount = document.getElementById('transferTo').value;
+      
+      if (fromAccount === toAccount) {
+        showToast('Cannot transfer to the same account', 'error');
+        return;
+      }
+
+      const amount = parseFloat(document.getElementById('transferAmount').value);
+      const currentBalance = fromAccount === 'checking' ? checkingBalance : savingsBalance;
+      
+      if (amount > currentBalance) {
+        showToast('Insufficient funds', 'error');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      const description = document.getElementById('transferDescription').value;
+
+      const result = await window.dataSdk.create({
+        id: `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        type: 'transfer',
+        amount: amount,
+        from_account: fromAccount,
+        to_account: toAccount,
+        description: description,
+        timestamp: new Date().toISOString(),
+        balance_checking: 0,
+        balance_savings: 0
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Transfer';
+
+      if (result.isOk) {
+        showToast(`Successfully transferred $${amount.toFixed(2)} from ${fromAccount} to ${toAccount}`, 'success');
+        e.target.reset();
+      } else {
+        showToast('Failed to process transfer. Please try again.', 'error');
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('depositForm').addEventListener('submit', handleDeposit);
+    document.getElementById('withdrawForm').addEventListener('submit', handleWithdraw);
+    document.getElementById('transferForm').addEventListener('submit', handleTransfer);
+
+    async function onConfigChange(config) {
+      document.getElementById('bankName').textContent = config.bank_name || defaultConfig.bank_name;
+      document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+    }
+
+    async function init() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["bank_name", config.bank_name || defaultConfig.bank_name],
+            ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+          ])
+        });
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a2f87393184da6d',t:'MTc2Mzg4ODk3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
